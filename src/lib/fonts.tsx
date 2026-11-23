@@ -25,6 +25,8 @@ export function FontProvider({ children }: { children: React.ReactNode }) {
     if (Platform.OS !== 'web' || !loaded || error || typeof document === 'undefined') return;
     const id = 'pulaar-noto-unicode';
     if (document.getElementById(id)) return;
+    // Hors ligne : la police système suffit. On n’attend pas un téléchargement.
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
     let cancelled = false;
     (async () => {
       try {

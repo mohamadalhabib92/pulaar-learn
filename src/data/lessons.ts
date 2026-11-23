@@ -5,9 +5,13 @@
  * Orthographe recopiée depuis le PDF. Variante mauritanienne, PROVISOIRE, à valider par un·e locuteur·rice.
  */
 export type Item = { pu: string; en: string; fr: string };
+/** Variante géographique. Le texte des leçons ne change pas avec cette étiquette. */
+export type LessonDialect = 'mr' | 'gm';
 export type Lesson = {
   id: string;
   n: number;
+  /** mr = Mauritanie (Peace Corps), gm = Gambie. N’altère pas le texte. */
+  dialect: LessonDialect;
   title: { fr: string; en: string };
   intro: { fr: string; en: string };
   icon: string;
@@ -18,9 +22,17 @@ export type Lesson = {
 
 const i = (pu: string, en: string, fr: string): Item => ({ pu, en, fr });
 
+/** Filtre d’affichage. Ne modifie pas les leçons. Uploads et contes n’ont pas de leçon ici. */
+export function lessonsForPack(filter: 'all' | 'mauritania' | 'gambia' | 'uploads' | 'uploads_nov' | 'contes'): Lesson[] {
+  if (filter === 'gambia') return LESSONS.filter((l) => l.dialect === 'gm');
+  if (filter === 'mauritania') return LESSONS.filter((l) => l.dialect === 'mr');
+  if (filter === 'all') return LESSONS;
+  return [];
+}
+
 export const LESSONS: Lesson[] = [
   {
-    id: 'pc-1', n: 1, icon: 'text', upload: 1,
+    id: 'pc-1', n: 1, dialect: 'mr', icon: 'text', upload: 1,
     title: { fr: "L'alphabet", en: 'The Alphabet' },
     intro: { fr: "Les sons du pulaar. Voyelles brèves et longues (doublées), puis consonnes. Certaines n'ont pas d'équivalent en français ou en anglais.", en: 'The sounds of Pulaar: short and long (doubled) vowels, then consonants. Some have no English equivalent.' },
     items: [
@@ -63,7 +75,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-2', n: 2, icon: 'people', upload: 2,
+    id: 'pc-2', n: 2, dialect: 'mr', icon: 'people', upload: 2,
     title: { fr: 'Vocabulaire 1 : personnes et famille', en: 'Vocabulary 1' },
     intro: { fr: 'Pronoms, famille et moments de la journée.', en: 'Pronouns, family and times of day.' },
     items: [
@@ -103,7 +115,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-3', n: 3, icon: 'hand-left', upload: 3,
+    id: 'pc-3', n: 3, dialect: 'mr', icon: 'hand-left', upload: 3,
     title: { fr: 'Salutations', en: 'Greetings' },
     intro: { fr: "Les salutations sont essentielles : on prend des nouvelles de la personne, de sa famille et de son travail.", en: 'Greetings are essential: ask about the person, their family and their work.' },
     items: [
@@ -128,7 +140,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-4', n: 4, icon: 'calculator', upload: 4,
+    id: 'pc-4', n: 4, dialect: 'mr', icon: 'calculator', upload: 4,
     title: { fr: 'Les nombres de 1 à 20', en: 'Numbers 1 to 20' },
     intro: { fr: 'On compte de 1 à 5, puis « 5 + 1 » (jee-), et à partir de 10 « dix et… » (sappo e …).', en: 'Count 1–5, then “5 + n” (jee-), then “ten and…” (sappo e …).' },
     items: [
@@ -155,7 +167,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-5', n: 5, icon: 'cube', upload: 5,
+    id: 'pc-5', n: 5, dialect: 'mr', icon: 'cube', upload: 5,
     title: { fr: 'Vocabulaire 2 : objets courants', en: 'Vocabulary 2 (Common Objects)' },
     intro: { fr: "Les objets de la maison, de l'école et de la table.", en: 'Objects at home, at school and at the table.' },
     items: [
@@ -196,7 +208,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-6', n: 6, icon: 'location', upload: 6,
+    id: 'pc-6', n: 6, dialect: 'mr', icon: 'location', upload: 6,
     title: { fr: 'Vocabulaire 3 : les lieux', en: 'Vocabulary 3 (Names of Places)' },
     intro: { fr: 'Les lieux du village et de la ville.', en: 'Places in the village and in town.' },
     items: [
@@ -225,7 +237,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-7', n: 7, icon: 'calendar', upload: 7,
+    id: 'pc-7', n: 7, dialect: 'mr', icon: 'calendar', upload: 7,
     title: { fr: 'Jours de la semaine et le temps', en: 'Days of the Week and Time' },
     intro: { fr: '« … fof » signifie « chaque … ».', en: '“… fof” means “every …”.' },
     items: [
@@ -252,7 +264,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-8', n: 8, icon: 'person', upload: 8,
+    id: 'pc-8', n: 8, dialect: 'mr', icon: 'person', upload: 8,
     title: { fr: 'Se présenter, présenter quelqu’un', en: 'Introducing Self/Someone' },
     intro: { fr: 'Nom, prénom, origine et profession.', en: 'Name, last name, origin and profession.' },
     items: [
@@ -280,7 +292,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-9', n: 9, icon: 'hand-right',
+    id: 'pc-9', n: 9, dialect: 'mr', icon: 'hand-right',
     title: { fr: 'Prendre congé', en: 'Leave-taking Expressions' },
     intro: { fr: 'Pour se quitter « en paix » (e jam).', en: 'Parting “in peace” (e jam).' },
     items: [
@@ -301,7 +313,7 @@ export const LESSONS: Lesson[] = [
     ],
   },
   {
-    id: 'pc-10', n: 10, icon: 'chatbubbles',
+    id: 'pc-10', n: 10, dialect: 'mr', icon: 'chatbubbles',
     title: { fr: 'Expressions et phrases utiles', en: 'Useful Expressions & Phrases' },
     intro: { fr: 'États, météo, déplacements et négation (-aani, -ataa).', en: 'Feelings, weather, going places and negation (-aani, -ataa).' },
     items: [

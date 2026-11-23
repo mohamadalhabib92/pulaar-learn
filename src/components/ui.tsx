@@ -519,7 +519,8 @@ export function useInputStyle(): TextStyle {
 const styles = StyleSheet.create({
   screen: { flex: 1 },
   front: { flex: 1 },
-  content: { padding: 16, paddingBottom: 48, alignItems: 'center' },
+  // Sur le web la barre d’onglets recouvre le bas : le dernier bouton doit pouvoir défiler au-dessus.
+  content: { padding: 16, paddingBottom: Platform.OS === 'web' ? 112 : 48, alignItems: 'center' },
   maxWidth: { width: '100%', maxWidth: 760, gap: 12 },
   wash: { position: 'absolute', width: 320, height: 320, borderRadius: 160 },
   washB: { width: 380, height: 380, borderRadius: 190 },

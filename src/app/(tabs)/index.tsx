@@ -4,8 +4,8 @@ import React, { useMemo } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { ProvisionalBanner, QuestStrip } from '../../components/Quest';
 import { Badge, Body, Button, Card, Chip, DialectBadge, H1, H2, H3, Muted, PulaarText, Row, Screen } from '../../components/ui';
-import { LESSONS, SOURCE } from '../../data/lessons';
-import { PACKS, type PackFilter } from '../../data/packs';
+import { LESSONS, SOURCE, lessonsForPack } from '../../data/lessons';
+import { DIALECTS, PACKS, type PackFilter } from '../../data/packs';
 import { BUNDLED, BUNDLED_NOV, WONNOO } from '../../data/recordings';
 import { EPISODES } from '../../data/contes';
 import { useI18n } from '../../lib/i18n';
@@ -48,6 +48,8 @@ export default function Learn() {
   );
   const started = Object.keys(s.lessons).length > 0 || s.listened.length > 0;
   const next = LESSONS.find((l) => lessonStatus(s, l.id) !== 'mastered') ?? LESSONS[0];
+  const pathLessons = lessonsForPack(s.packFilter);
+  const pathDialect = pathLessons.length && pathLessons.every((l) => l.dialect === pathLessons[0].dialect) ? pathLessons[0].dialect : null;
 
   return (
     <Screen>
@@ -73,48 +75,51 @@ export default function Learn() {
         ))}
       </Row>
 
-      {s.packFilter === 'all' || s.packFilter === 'mauritania' ? (
+      {pathLessons.length ? (
         <>
           <Row style={{ flexWrap: 'wrap', justifyContent: 'space-between' }}>
             <H2 style={{ flex: 1 }}>{t('lessonsPath')}</H2>
-            <DialectBadge flag="🇲🇷" label={t('packMauritania')} />
+            {pathDialect ? <DialectBadge flag={DIALECTS[pathDialect].flag} label={DIALECTS[pathDialect][lang]} /> : null}
           </Row>
-          <Muted>{t('peaceCorpsMention')}</Muted>
-          <Muted>{t('peaceCorpsRights')}</Muted>
-        </>
-      ) : null}
-      {s.packFilter === 'all' || s.packFilter === 'mauritania' ? (
-      <View style={{ gap: space.sm }}>
-        {LESSONS.map((l, idx) => {
-          const st = lessonStatus(s, l.id);
-          const best = s.lessons[l.id]?.best ?? 0;
-          return (
-            <View key={l.id} style={{ flexDirection: 'row', gap: space.md, alignItems: 'stretch' }}>
-              {s.questEnabled ? (
-                <View style={{ alignItems: 'center', width: 44 }}>
-                  <View style={[styles.node, st === 'mastered' ? styles.nodeDone : st === 'seen' ? styles.nodeSeen : null]}>
-                    {st === 'mastered' ? <Ionicons name="checkmark" size={18} color={colors.onPrimary} /> : <Body style={{ fontWeight: '800' }} color={st === 'seen' ? colors.primary : colors.muted}>{l.n}</Body>}
-                  </View>
-                  {idx < LESSONS.length - 1 ? <View style={styles.line} /> : null}
+          {pathDialect === 'mr' ? (
+            <>
+              <Muted>{t('peaceCorpsMention')}</Muted>
+              <Muted>{t('peaceCorpsRights')}</Muted>
+            </>
+          ) : null}
+          <View style={{ gap: space.sm }}>
+            {pathLessons.map((l, idx) => {
+              const st = lessonStatus(s, l.id);
+              const best = s.lessons[l.id]?.best ?? 0;
+              const dialect = DIALECTS[l.dialect];
+              return (
+                <View key={l.id} style={{ flexDirection: 'row', gap: space.md, alignItems: 'stretch' }}>
+                  {s.questEnabled ? (
+                    <View style={{ alignItems: 'center', width: 44 }}>
+                      <View style={[styles.node, st === 'mastered' ? styles.nodeDone : st === 'seen' ? styles.nodeSeen : null]}>
+                        {st === 'mastered' ? <Ionicons name="checkmark" size={18} color={colors.onPrimary} /> : <Body style={{ fontWeight: '800' }} color={st === 'seen' ? colors.primary : colors.muted}>{l.n}</Body>}
+                      </View>
+                      {idx < pathLessons.length - 1 ? <View style={styles.line} /> : null}
+                    </View>
+                  ) : null}
+                  <Card style={{ flex: 1, paddingVertical: space.md }} onPress={() => router.push(`/lesson/${l.id}`)} accessibilityLabel={`${t('lessonN', { n: l.n })} ${l.title[lang]} ${dialect[lang]}`}>
+                    <Row>
+                      <View style={styles.icon}>
+                        <Ionicons name={`${l.icon}-outline` as keyof typeof Ionicons.glyphMap} size={20} color={colors.primary} />
+                      </View>
+                      <View style={{ flex: 1, gap: 2 }}>
+                        <Muted>{t('lessonN', { n: l.n })} · {t('items', { n: l.items.length })}{l.upload ? ' · 🎧' : ''}</Muted>
+                        <H3>{l.title[lang]}</H3>
+                        <DialectBadge flag={dialect.flag} label={dialect[lang]} />
+                      </View>
+                      <Badge label={st === 'mastered' ? `${t('mastered')} ${best} %` : st === 'seen' ? t('seen') : t('newL')} tone={st === 'mastered' ? 'ok' : st === 'seen' ? 'info' : 'neutral'} />
+                    </Row>
+                  </Card>
                 </View>
-              ) : null}
-              <Card style={{ flex: 1, paddingVertical: space.md }} onPress={() => router.push(`/lesson/${l.id}`)} accessibilityLabel={`${t('lessonN', { n: l.n })} ${l.title[lang]}`}>
-                <Row>
-                  <View style={styles.icon}>
-                    <Ionicons name={`${l.icon}-outline` as keyof typeof Ionicons.glyphMap} size={20} color={colors.primary} />
-                  </View>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    <Muted>{t('lessonN', { n: l.n })} · {t('items', { n: l.items.length })}{l.upload ? ' · 🎧' : ''}</Muted>
-                    <H3>{l.title[lang]}</H3>
-                    <DialectBadge flag="🇲🇷" label={t('packMauritania')} />
-                  </View>
-                  <Badge label={st === 'mastered' ? `${t('mastered')} ${best} %` : st === 'seen' ? t('seen') : t('newL')} tone={st === 'mastered' ? 'ok' : st === 'seen' ? 'info' : 'neutral'} />
-                </Row>
-              </Card>
-            </View>
-          );
-        })}
-      </View>
+              );
+            })}
+          </View>
+        </>
       ) : null}
 
       {s.packFilter === 'all' || s.packFilter === 'gambia' ? (

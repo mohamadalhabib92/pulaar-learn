@@ -160,7 +160,11 @@ export const PACKS: {
 
 export const packById = (id: PackId) => PACKS.find((p) => p.id === id)!;
 
-export const provenanceForLesson = (_lessonId: string): Provenance => MAURITANIA_PROVENANCE;
+export const provenanceForLesson = (lessonId: string): Provenance => {
+  const lesson = LESSONS.find((l) => l.id === lessonId);
+  if (lesson?.dialect === 'gm') return GAMBIA_PROVENANCE;
+  return MAURITANIA_PROVENANCE;
+};
 
 export const reviewLabelKey = {
   a_completer: 'reviewTodo',

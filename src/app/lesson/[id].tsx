@@ -9,7 +9,7 @@ import { TranscriptEditor } from '../../components/TranscriptEditor';
 import { ProvenanceCard } from '../../components/ProvenanceCard';
 import { Badge, Body, Button, Card, DialectBadge, EmptyState, H1, H3, Muted, PulaarText, Row, Screen } from '../../components/ui';
 import { findLesson, LESSONS } from '../../data/lessons';
-import { provenanceForLesson } from '../../data/packs';
+import { DIALECTS, provenanceForLesson } from '../../data/packs';
 import { bundledForLesson } from '../../data/recordings';
 import { useI18n } from '../../lib/i18n';
 import { appStore, markSeen } from '../../lib/store';
@@ -46,14 +46,14 @@ export default function LessonScreen() {
   const imports = s.imports.filter((m) => m.lessonId === lesson.id);
   const mainRec = bundled?.id ?? imports[0]?.id ?? null;
   const best = s.lessons[lesson.id]?.best ?? 0;
-  const nextLesson = LESSONS.find((l) => l.n === lesson.n + 1);
+  const nextLesson = LESSONS.filter((l) => l.dialect === lesson.dialect).find((l) => l.n === lesson.n + 1);
 
   return (
     <Screen>
       <BackBar label={t('back')} />
       <Row style={{ flexWrap: 'wrap' }}>
         <Muted>{t('lessonN', { n: lesson.n })} · {t('items', { n: lesson.items.length })}</Muted>
-        <DialectBadge flag="🇲🇷" label={t('packMauritania')} />
+        <DialectBadge flag={DIALECTS[lesson.dialect].flag} label={DIALECTS[lesson.dialect][lang]} />
       </Row>
       <H1>{lesson.title[lang]}</H1>
       <Body color={colors.muted}>{lesson.intro[lang]}</Body>
