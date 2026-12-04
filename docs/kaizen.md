@@ -37,3 +37,35 @@ Hors ligne au démarrage : sans DSN Sentry, `initCrashReporting` et `captureExce
 **Fichiers.** `src/components/ui.tsx`.
 
 **Tests.** `npx tsc --noEmit`. Pas de test d’image : le changement est une marge.
+
+## 2026-12-04
+
+### 1. Test CI : l’app s’ouvre hors ligne
+
+**Avant.** Un test vérifiait que Sentry n’appelle pas `fetch` sans DSN. Rien ne prouvait que l’écran passe de l’attente au parcours quand le stockage local ne répond pas, ni que cette attente n’écrit pas la clé `pulaar:v1`.
+
+**Après.** `screenForBoot` est la branche utilisée par l’écran racine. Le test fait pendre `getItem`, constate l’écran de repli, choisit « continuer hors ligne », puis l’écran principal. Les 10 leçons sont lisibles. `fetch` n’est pas appelé. `setItem` n’est pas appelé, donc une sauvegarde déjà sur l’appareil n’est pas réécrite.
+
+**Fichiers.** `src/lib/offlineBoot.ts`, `src/lib/offlineBoot.test.mjs`, `src/app/_layout.tsx`, `package.json`.
+
+**Tests.** `src/lib/offlineBoot.test.mjs`, lancé par `npm test` dans la CI.
+
+### 2. Filtre de dialecte dans l’écran Apprendre
+
+**Avant.** Les pastilles mélangeaient dialecte, uploads et contes. Le bouton du haut ouvrait toujours une leçon mauritanienne, même sur le filtre Gambie.
+
+**Après.** Une rangée « Dialecte » : Tous · 10, Mauritanie · 10, Gambie · 0, à partir de `lesson.dialect`. La Gambie n’affiche aucune leçon et le bouton ne saute pas vers une leçon inventée. Uploads et Contes restent une seconde rangée. La clé `packFilter` ne change pas de nom.
+
+**Fichiers.** `src/data/lessons.ts`, `src/data/lessons.dialect.test.mjs`, `src/app/(tabs)/index.tsx`, `src/i18n/strings.ts`.
+
+**Tests.** `continueTarget('gambia')` est `null`. Mauritanie et Tous renvoient `pc-1`, puis `pc-2` si `pc-1` est maîtrisée. Aucune leçon `gm`.
+
+### 3. Inventaire des items sans audio
+
+**Avant.** On savait que les MP3 1–8 sont liés aux leçons entières, et que 9 et 10 n’ont pas d’enregistrement. La liste des mots sans fichier propre n’était pas écrite.
+
+**Après.** `docs/audio-gaps.md` liste les 251 entrées. Aucune n’a d’audio à elle. 204 sont dans une leçon qui a un MP3 provisoire (leçons 1–8). 47 sont dans les leçons 9 et 10, sans enregistrement. Les 5 MP3 du 03.11.2026 restent sans leçon.
+
+**Fichiers.** `docs/audio-gaps.md`, `src/data/lessons.ts` (`itemsWithoutItemAudio`), `src/data/audioGaps.test.mjs`.
+
+**Tests.** Le test relit le document et exige une ligne par item.

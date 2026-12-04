@@ -22,12 +22,49 @@ export type Lesson = {
 
 const i = (pu: string, en: string, fr: string): Item => ({ pu, en, fr });
 
+export type PackFilterId = 'all' | 'mauritania' | 'gambia' | 'uploads' | 'uploads_nov' | 'contes';
+
 /** Filtre d’affichage. Ne modifie pas les leçons. Uploads et contes n’ont pas de leçon ici. */
-export function lessonsForPack(filter: 'all' | 'mauritania' | 'gambia' | 'uploads' | 'uploads_nov' | 'contes'): Lesson[] {
+export function lessonsForPack(filter: PackFilterId): Lesson[] {
   if (filter === 'gambia') return LESSONS.filter((l) => l.dialect === 'gm');
   if (filter === 'mauritania') return LESSONS.filter((l) => l.dialect === 'mr');
   if (filter === 'all') return LESSONS;
   return [];
+}
+
+/**
+ * Leçon proposée par le bouton du haut.
+ * Un dialecte vide ne renvoie pas une leçon d’un autre dialecte.
+ * « Tous », uploads et contes gardent le parcours complet.
+ */
+export function continueTarget(filter: PackFilterId, mastered: (id: string) => boolean): Lesson | null {
+  const pool = filter === 'gambia' || filter === 'mauritania' ? lessonsForPack(filter) : LESSONS;
+  if (!pool.length) return null;
+  return pool.find((l) => !mastered(l.id)) ?? pool[0];
+}
+
+export type AudioGap = {
+  lessonId: string;
+  n: number;
+  dialect: LessonDialect;
+  pu: string;
+  fr: string;
+  /** Aucun item n’a son propre fichier. La leçon peut avoir un MP3 provisoire. */
+  lessonAudio: 'provisional' | 'none';
+};
+
+/** Chaque entrée de leçon, puisqu’aucune n’a d’audio propre. */
+export function itemsWithoutItemAudio(lessons: Lesson[] = LESSONS): AudioGap[] {
+  return lessons.flatMap((lesson) =>
+    lesson.items.map((it) => ({
+      lessonId: lesson.id,
+      n: lesson.n,
+      dialect: lesson.dialect,
+      pu: it.pu,
+      fr: it.fr,
+      lessonAudio: lesson.upload ? 'provisional' : 'none',
+    })),
+  );
 }
 
 export const LESSONS: Lesson[] = [

@@ -34,7 +34,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
-    "test": "node --experimental-strip-types --test src/lib/persistCore.test.mjs src/lib/preserve.test.mjs src/lib/localDataUi.test.mjs src/lib/crash.offline.test.mjs src/data/contes.test.mjs src/data/lessons.dialect.test.mjs src/theme.contrast.test.mjs scripts/native-deps.test.mjs",
+    "test": "node --experimental-strip-types --test src/lib/persistCore.test.mjs src/lib/preserve.test.mjs src/lib/localDataUi.test.mjs src/lib/crash.offline.test.mjs src/data/contes.test.mjs src/data/lessons.dialect.test.mjs src/data/audioGaps.test.mjs src/lib/offlineBoot.test.mjs src/theme.contrast.test.mjs scripts/native-deps.test.mjs",
     "check": "node scripts/check-secrets.mjs",
     "export:web": "expo export -p web && node scripts/pwa.mjs",
     "icons": "python3 scripts/make-icons.py"

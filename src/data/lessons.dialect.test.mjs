@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { LESSONS, lessonsForPack } from './lessons.ts';
+import { LESSONS, continueTarget, itemsWithoutItemAudio, lessonsForPack } from './lessons.ts';
 
 test('les 10 leçons Peace Corps sont étiquetées Mauritanie, sans texte inventé pour la Gambie', () => {
   assert.equal(LESSONS.length, 10);
@@ -23,4 +23,15 @@ test('le filtre de dialecte n’enlève aucune leçon du parcours « Tous »', (
   assert.equal(lessonsForPack('gambia').length, 0);
   assert.equal(lessonsForPack('uploads').length, 0);
   assert.equal(lessonsForPack('contes').length, 0);
+  assert.equal(continueTarget('gambia', () => false), null);
+  assert.equal(continueTarget('mauritania', () => false)?.id, 'pc-1');
+  assert.equal(continueTarget('mauritania', (id) => id === 'pc-1')?.id, 'pc-2');
+  assert.equal(continueTarget('mauritania', () => true)?.dialect, 'mr');
+  assert.equal(continueTarget('all', () => false)?.id, 'pc-1');
+  const gaps = itemsWithoutItemAudio();
+  assert.equal(gaps.length, LESSONS.reduce((n, l) => n + l.items.length, 0));
+  const none = gaps.filter((g) => g.lessonAudio === 'none');
+  assert.ok(none.length > 0);
+  assert.equal(none.every((g) => g.lessonId === 'pc-9' || g.lessonId === 'pc-10'), true);
+  assert.equal(gaps.some((g) => g.dialect === 'gm'), false);
 });

@@ -4,7 +4,7 @@ import React, { useMemo } from 'react';
 import { Linking, StyleSheet, View } from 'react-native';
 import { ProvisionalBanner, QuestStrip } from '../../components/Quest';
 import { Badge, Body, Button, Card, Chip, DialectBadge, H1, H2, H3, Muted, PulaarText, Row, Screen } from '../../components/ui';
-import { LESSONS, SOURCE, lessonsForPack } from '../../data/lessons';
+import { SOURCE, continueTarget, lessonsForPack } from '../../data/lessons';
 import { DIALECTS, PACKS, type PackFilter } from '../../data/packs';
 import { BUNDLED, BUNDLED_NOV, WONNOO } from '../../data/recordings';
 import { EPISODES } from '../../data/contes';
@@ -47,7 +47,7 @@ export default function Learn() {
     [colors, radius, space, relief],
   );
   const started = Object.keys(s.lessons).length > 0 || s.listened.length > 0;
-  const next = LESSONS.find((l) => lessonStatus(s, l.id) !== 'mastered') ?? LESSONS[0];
+  const next = continueTarget(s.packFilter, (id) => lessonStatus(s, id) === 'mastered');
   const pathLessons = lessonsForPack(s.packFilter);
   const pathDialect = pathLessons.length && pathLessons.every((l) => l.dialect === pathLessons[0].dialect) ? pathLessons[0].dialect : null;
 
@@ -57,21 +57,41 @@ export default function Learn() {
         <Muted color={colors.onPrimaryMuted}>{t('appName')}</Muted>
         <H1 color={colors.onPrimary}>{t('hello')}</H1>
         <Body color={colors.onPrimaryMuted}>{t('tagline')}</Body>
-        <Button
-          variant="accent"
-          label={started ? t('continueLesson', { n: next.n }) : t('startFirst')}
-          icon={<Ionicons name="play" size={18} color={colors.accentInk} />}
-          onPress={() => router.push(`/lesson/${started ? next.id : 'pc-1'}`)}
-          style={{ alignSelf: 'flex-start', marginTop: space.sm }}
-        />
+        {next ? (
+          <Button
+            variant="accent"
+            label={started ? t('continueLesson', { n: next.n }) : t('startFirst')}
+            icon={<Ionicons name="play" size={18} color={colors.accentInk} />}
+            onPress={() => router.push(`/lesson/${next.id}`)}
+            style={{ alignSelf: 'flex-start', marginTop: space.sm }}
+          />
+        ) : (
+          <Body color={colors.onPrimary}>{t('dialectEmpty')}</Body>
+        )}
       </View>
 
       {s.questEnabled ? <QuestStrip /> : null}
       <ProvisionalBanner />
 
+      <H3>{t('dialectFilter')}</H3>
       <Row style={{ flexWrap: 'wrap' }}>
-        {(['all', 'mauritania', 'gambia', 'uploads', 'contes'] as PackFilter[]).map((id) => (
-          <Chip key={id} label={t(id === 'all' ? 'packAll' : id === 'mauritania' ? 'packMauritania' : id === 'gambia' ? 'packGambia' : id === 'contes' ? 'packContes' : 'packUploads')} active={s.packFilter === id} onPress={() => appStore.set({ packFilter: id })} />
+        {(['all', 'mauritania', 'gambia'] as const).map((id) => {
+          const count = lessonsForPack(id).length;
+          const name = t(id === 'all' ? 'packAll' : id === 'mauritania' ? 'packMauritania' : 'packGambia');
+          return (
+            <Chip
+              key={id}
+              label={`${name} · ${count}`}
+              active={s.packFilter === id}
+              onPress={() => appStore.set({ packFilter: id })}
+            />
+          );
+        })}
+      </Row>
+      {s.packFilter === 'gambia' ? <Muted>{t('dialectEmpty')}</Muted> : null}
+      <Row style={{ flexWrap: 'wrap' }}>
+        {(['uploads', 'contes'] as PackFilter[]).map((id) => (
+          <Chip key={id} label={t(id === 'contes' ? 'packContes' : 'packUploads')} active={s.packFilter === id} onPress={() => appStore.set({ packFilter: id })} />
         ))}
       </Row>
 

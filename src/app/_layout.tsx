@@ -9,6 +9,7 @@ import { I18nProvider } from '../lib/i18n';
 import { initCrashReporting } from '../lib/crash';
 import { FontProvider } from '../lib/fonts';
 import { useReduceMotion } from '../lib/motion';
+import { screenForBoot } from '../lib/offlineBoot';
 import { DELETE_CONFIRMATION } from '../lib/preserve';
 import { appStore } from '../lib/store';
 import { VerreProvider, useVerre } from '../lib/verre';
@@ -16,7 +17,8 @@ import { VerreProvider, useVerre } from '../lib/verre';
 function Gate({ children }: { children: React.ReactNode }) {
   const status = appStore.useBoot();
   const reason = appStore.usePreserve().reason;
-  if (status === 'incompatible') {
+  const view = screenForBoot(status);
+  if (view === 'incompatible') {
     return (
       <BootIncompatible
         reason={reason}
@@ -29,10 +31,10 @@ function Gate({ children }: { children: React.ReactNode }) {
       />
     );
   }
-  if (status === 'timedOut') {
+  if (view === 'fallback') {
     return <BootFallback onRetry={() => appStore.retryHydration()} onOffline={() => appStore.continueOffline()} />;
   }
-  if (status !== 'ready' && status !== 'offline') return <BootSkeleton />;
+  if (view === 'skeleton') return <BootSkeleton />;
   return <FeedbackProvider>{children}</FeedbackProvider>;
 }
 
