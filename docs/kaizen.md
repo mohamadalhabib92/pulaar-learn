@@ -50,6 +50,8 @@ Hors ligne au démarrage : sans DSN Sentry, `initCrashReporting` et `captureExce
 
 **Tests.** `src/lib/offlineBoot.test.mjs`, lancé par `npm test` dans la CI.
 
+La CI du 4 décembre refusait le commit tant que `expo install --check` voyait un retard : `expo` ~58.1.1, `@expo/metro-runtime` ~58.0.18, `expo-file-system` ~58.0.16, `expo-router` ~58.0.34. Ces quatre paquets sont alignés. React et React Native ne bougent pas. Pas de build.
+
 ### 2. Filtre de dialecte dans l’écran Apprendre
 
 **Avant.** Les pastilles mélangeaient dialecte, uploads et contes. Le bouton du haut ouvrait toujours une leçon mauritanienne, même sur le filtre Gambie.
