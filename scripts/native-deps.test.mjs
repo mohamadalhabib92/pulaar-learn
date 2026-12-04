@@ -1,6 +1,7 @@
 // Garde-fou contre le crash au démarrage du build 13 (dyld « Symbol missing » dans ExpoFileSystem) :
 // les modules natifs Expo doivent correspondre aux versions attendues par le SDK installé,
 // sinon les binaires précompilés iOS ne s'accordent pas.
+// La CI lance aussi `npx expo install --check` (même contrat, hors ligne une fois les paquets installés).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';

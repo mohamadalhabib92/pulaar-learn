@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, useLocalSearchParams } from 'expo-router';
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { BackBar } from '../../components/BackBar';
 import { ProvisionalBanner } from '../../components/Quest';
@@ -9,15 +9,24 @@ import { TranscriptEditor } from '../../components/TranscriptEditor';
 import { ProvenanceCard } from '../../components/ProvenanceCard';
 import { Badge, Body, Button, Card, DialectBadge, EmptyState, H1, H3, Muted, PulaarText, Row, Screen } from '../../components/ui';
 import { findLesson, LESSONS } from '../../data/lessons';
-import { provenanceForLesson } from '../../data/packs';
+import { DIALECTS, provenanceForLesson } from '../../data/packs';
 import { bundledForLesson } from '../../data/recordings';
 import { useI18n } from '../../lib/i18n';
 import { appStore, markSeen } from '../../lib/store';
-import { colors, radius, space } from '../../theme';
+import { useVerre } from '../../lib/verre';
 
 export default function LessonScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
   const { t, lang } = useI18n();
+  const { colors, radius, space } = useVerre();
+  const styles = useMemo(
+    () =>
+      StyleSheet.create({
+        item: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: colors.border, minHeight: 44 },
+        pu: { fontSize: 18, fontWeight: '800', color: colors.primary, minWidth: 110, maxWidth: '45%', borderRadius: radius.sm },
+      }),
+    [colors, radius, space],
+  );
   const s = appStore.useStore();
   const lesson = findLesson(String(id));
 
@@ -37,14 +46,14 @@ export default function LessonScreen() {
   const imports = s.imports.filter((m) => m.lessonId === lesson.id);
   const mainRec = bundled?.id ?? imports[0]?.id ?? null;
   const best = s.lessons[lesson.id]?.best ?? 0;
-  const nextLesson = LESSONS.find((l) => l.n === lesson.n + 1);
+  const nextLesson = LESSONS.filter((l) => l.dialect === lesson.dialect).find((l) => l.n === lesson.n + 1);
 
   return (
     <Screen>
       <BackBar label={t('back')} />
       <Row style={{ flexWrap: 'wrap' }}>
         <Muted>{t('lessonN', { n: lesson.n })} · {t('items', { n: lesson.items.length })}</Muted>
-        <DialectBadge flag="🇲🇷" label={t('packMauritania')} />
+        <DialectBadge flag={DIALECTS[lesson.dialect].flag} label={DIALECTS[lesson.dialect][lang]} />
       </Row>
       <H1>{lesson.title[lang]}</H1>
       <Body color={colors.muted}>{lesson.intro[lang]}</Body>
@@ -88,8 +97,3 @@ export default function LessonScreen() {
     </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  item: { flexDirection: 'row', gap: space.md, paddingHorizontal: space.lg, paddingVertical: space.sm, alignItems: 'center', borderTopWidth: 1, borderTopColor: colors.border },
-  pu: { fontSize: 18, fontWeight: '800', color: colors.primary, minWidth: 110, maxWidth: '45%', borderRadius: radius.sm },
-});
