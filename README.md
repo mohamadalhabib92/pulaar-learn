@@ -60,7 +60,7 @@ Application pour apprendre le **pulaar** avec des voix authentiques. Elle tourne
 npm install
 npm run web          # ou: npx expo start
 npm run typecheck    # tsc --noEmit
-npm run export:web   # expo export -p web + manifest/service worker -> dist/
+npm run export:web   # expo export -p web + PWA + contrôle du site -> dist/
 ```
 
 Pour régénérer les icônes : `python3 scripts/make-icons.py "#1F7A4D" "#FFFFFF" "Pu" "#F2A541"` (supprimez ensuite `assets/android-icon-monochrome.png`).
@@ -71,6 +71,7 @@ Pour régénérer les icônes : `python3 scripts/make-icons.py "#1F7A4D" "#FFFFF
 2. Ajoutez le dépôt distant et poussez : `git remote add origin git@github.com:<vous>/pulaar-learn.git && git push -u origin main`.
 3. Dans *Settings → Pages*, choisissez **Source : GitHub Actions**. Le workflow `.github/workflows/pages.yml` construit et déploie l’app.
 4. L’app est alors disponible sur `https://<vous>.github.io/pulaar-learn/`.
+5. Le site vitrine est servi à `/pulaar-learn/site/` (FR) et `/pulaar-learn/site/en/` (EN). Pages légales : `/privacy/`, `/support/`, `/terms/`, et les versions anglaises sous `/en/`. L’app web reste à la racine `/pulaar-learn/`.
 
 ## Phase 2 (optionnelle, non activée)
 
@@ -88,5 +89,8 @@ src/data/           leçons Peace Corps, enregistrements, liens Janngu
 src/lib/            store persistant, quêtes/badges, imports audio, hors ligne, TTS (Phase 2)
 src/components/     lecteur audio, éléments d’interface
 scripts/pwa.mjs     manifeste + service worker après export
+public/site/        site vitrine FR/EN
+public/terms/       conditions d’utilisation
+scripts/check-site.mjs  pages HTML et liens relatifs
 server/             proxy TTS optionnel (non déployé)
 ```
